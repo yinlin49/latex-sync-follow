@@ -410,7 +410,8 @@ c & d\\
     })
     const r = m.update(ROOT)
     const out = html(r)
-    assert.match(out, /<div class="lp-list" style="margin:0\.3em 0">/)
+    // padding, not margin: TeX adds \topsep to \parskip, a margin would collapse with it
+    assert.match(out, /<div class="lp-list" style="padding:0\.3em 0">/)
     assert.match(out, /<div class="lp-item" style="padding-left:1\.3em;margin:0em 0 0">/)
     assert.match(out, /<div class="lp-item" style="padding-left:1\.3em;margin:0\.3em 0 0">/)
     assert.match(out, /class="lp-label" style="display:inline-block;width:0\.8em;margin-left:-1\.3em;margin-right:0\.5em;/)
