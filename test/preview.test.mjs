@@ -463,6 +463,17 @@ test('tabularx renders as a full-width table, keeps \\& spaced, and geometry a4p
     assert.strictEqual(r.page.width, 595.3)
 })
 
+test('\\uline and \\underline render underlined text', () => {
+    const { m } = model({ 'main.tex': doc(String.raw`\textbf{\uline{Data Tooling}:} and \underline{x}`) })
+    const r = m.update(ROOT)
+    const out = html(r)
+    // the source anchor in front of {Data Tooling} survives, for click-to-source
+    assert.match(rawHtml(r), /<span class="lp-a"[^>]*><\/span><u class="underline">/)
+    assert.match(out, /<u class="underline">Data Tooling<\/u>:/)
+    assert.match(out, /<u class="underline">x<\/u>/)
+    assert.doesNotMatch(out, /lp-unsupported/)
+})
+
 test('parseBib reads braces, quotes, bare values and nested braces', () => {
     const bib = parseBib('@book{k, title = {The {\\TeX}book}, year = 1984, note = "a {b} c"}\n@comment{x}\n@misc{m,author={X}}')
     assert.deepStrictEqual(bib.k, { title: 'The \\TeXbook', year: '1984', note: 'a b c' })
