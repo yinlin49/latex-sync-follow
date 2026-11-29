@@ -9,7 +9,7 @@ import { walk, newCounters, lastArg, argText, REF_MACROS } from './numbering.mjs
 import { renderChunk, expandUserMacros } from './render.mjs'
 import { parseBib } from './bib.mjs'
 import { simpleDefs, environmentDefs, expandEnvironments, usesInternals } from './definitions.mjs'
-import { documentSetup, pageLayout, classHeader } from './classes.mjs'
+import { documentSetup, pageLayout, bodyFont, classHeader } from './classes.mjs'
 
 const MAX_INCLUDE_DEPTH = 8
 const TITLE_MACROS = ['title', 'author', 'date']
@@ -117,7 +117,7 @@ export class LivePreviewModel {
         return {
             blocks,
             files: [...files],
-            page: pageLayout(setup),
+            page: { ...pageLayout(setup), ...bodyFont(segments.map(s => s.nodes ?? [])) },
             stats: { ms: performance.now() - started, parsed: this.parser.parses - parsesBefore, rendered, blocks: blocks.length },
         }
     }
