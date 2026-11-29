@@ -165,7 +165,11 @@ function cpuDelta(before, after) {
 function extensionStats() {
     const logs = path.join(WORK, 'user-data', 'logs')
     const session = fs.readdirSync(logs).sort().pop()
-    const file = path.join(logs, session, 'window1', 'exthost', 'local.latex-sync-follow', 'LaTeX Live Preview.log')
+    const exthost = path.join(logs, session, 'window1', 'exthost')
+    // the log folder is the extension id (publisher.name); match it whatever case VS Code uses
+    const { publisher, name } = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'))
+    const folder = fs.readdirSync(exthost).find(d => d.toLowerCase() === `${publisher}.${name}`.toLowerCase())
+    const file = path.join(exthost, folder ?? `${publisher}.${name}`, 'LaTeX Live Preview.log')
     const line = fs
         .readFileSync(file, 'utf8')
         .split(/\r?\n/)
