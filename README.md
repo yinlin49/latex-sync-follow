@@ -105,7 +105,7 @@ Options:
     - Tags like `v1.2.0-beta.1` become prereleases.
     - An existing release is never replaced.
 
-To release a new version, merge `main` into `release` and push it:
+To release a new version, run `npm run release`. It merges `origin/main` into `release` and pushes it, waits for the Release workflow, then downloads the new `.vsix`, checks its `.sha256` and installs it in your VS Code (reload open windows to load it). `npm run install:release` installs the latest release without releasing. Both need `git`, a signed-in `gh` and `code` on `PATH`. Merging and pushing by hand works too:
 
 ```sh
 git switch release && git merge main && git push
