@@ -70,9 +70,9 @@ body {
     overflow-wrap: break-word;
 }
 
-/* blocks are paragraphs: \parskip of the parskip package, 0.5\baselineskip = 0.6em */
+/* blocks are paragraphs: \parskip of the preamble, else the parskip package's 0.5\baselineskip = 0.6em */
 .lp-block {
-    margin: 0 0 0.6em;
+    margin: 0 0 var(--lp-parskip, 0.6em);
     cursor: text;
     /* long documents: skip style/layout/paint of off-screen blocks; "auto" remembers their real height */
     content-visibility: auto;
@@ -88,7 +88,7 @@ body {
     display: inline;
 }
 #doc p {
-    margin: 0 0 0.6em;
+    margin: 0 0 var(--lp-parskip, 0.6em);
 }
 .lp-vspace {
     height: 0;
@@ -100,6 +100,12 @@ body {
 /* between \items TeX subtracts a negative \vspace from \itemsep + \parsep, which <li>s here do not have */
 #doc li .lp-vspace {
     margin-top: 0 !important;
+}
+/* \underline and ulem's \uline: a 0.4pt rule below the descenders ((j depth), unbroken by them */
+#doc u.underline {
+    text-decoration-thickness: 0.04em;
+    text-underline-offset: 0.25em;
+    text-decoration-skip-ink: none;
 }
 #doc a {
     color: var(--lp-url, #0000ee);
@@ -143,8 +149,9 @@ h4.lp-heading {
 .lp-hrule {
     border: 0;
     border-top: 0.04em solid var(--lp-ink);
-    /* \hrule adds no space above: the line box's descent already stands for the depth of the text */
-    margin: 0 0 0.35em;
+    /* TeX puts no leading around a rule: above, it sits at the text's depth (the line box less its half-leading);
+       below, the next line starts at its glyph tops (less the half-leading and the font's ascent above cap height) */
+    margin: -0.1em 0 -0.35em;
 }
 .lp-upper {
     text-transform: uppercase;

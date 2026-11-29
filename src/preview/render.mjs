@@ -677,7 +677,8 @@ function listStyles(lengths) {
         return text ? { style: text } : {}
     }
     return {
-        list: style([topsep !== undefined && `margin:${topsep}em 0`]),
+        // padding: TeX adds \topsep to the \parskip before and after the list, a margin would collapse with it
+        list: style([topsep !== undefined && `padding:${topsep}em 0`]),
         item: k => style([hang && `padding-left:${leftmargin}em`, itemsep !== undefined && `margin:${k > 0 ? itemsep + parsep : 0}em 0 0`]),
         label: style([
             hang &&
