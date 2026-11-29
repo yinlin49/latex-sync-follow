@@ -19,8 +19,8 @@ Requirements:
 
 Steps:
 
-1. Download `latex-sync-follow-<version>.vsix` from the [latest release](https://github.com/yinlin49/latex-sync-follow/releases/latest). Optionally, check it against the `.sha256` file next to it (`sha256sum -c latex-sync-follow-<version>.vsix.sha256`).
-2. In VS Code, run **Extensions: Install from VSIX…** and pick the file. From a terminal: `code --install-extension latex-sync-follow-<version>.vsix`.
+1. Install **LaTeX Live Preview** from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=YinLin.latex-sync-follow), or run `code --install-extension YinLin.latex-sync-follow`. VS Code then keeps it up to date.
+2. Without the Marketplace: download `latex-sync-follow-<version>.vsix` from the [latest release](https://github.com/yinlin49/latex-sync-follow/releases/latest), optionally check it against the `.sha256` file next to it (`sha256sum -c latex-sync-follow-<version>.vsix.sha256`), and run **Extensions: Install from VSIX…** (or `code --install-extension latex-sync-follow-<version>.vsix`). A VSIX install is not updated automatically.
 3. Reload the window.
 
 Recommended settings, with no background PDF builds and the PDF opened in a tab, are in [`latex-settings.json`](latex-settings.json). Copy them into your user settings.
@@ -119,10 +119,11 @@ Prereleases are still tagged by hand: `npm version prerelease --preid=beta`, the
 
 The release workflow publishes to the marketplaces only when you opt in:
 
-1. Create a publisher on the [Marketplace](https://marketplace.visualstudio.com/manage) and/or a namespace on [Open VSX](https://open-vsx.org). Set `"publisher"` in `package.json` to that ID. It is `local` now, which only works for `.vsix` installs.
-2. Add the repository secrets `VSCE_PAT` (Azure DevOps token, scope _Marketplace → Manage_) and/or `OVSX_PAT` (Open VSX access token).
-3. Add the repository variable `PUBLISH_MARKETPLACE` = `true`.
-4. Optionally, add required reviewers to the `marketplace` environment.
+1. `"publisher"` in `package.json` is the Marketplace publisher ID (`YinLin`).
+2. On the [publisher page](https://marketplace.visualstudio.com/manage), under _Trusted Publishing_, create a policy for this repository, workflow `release.yml` and environment `marketplace`. The workflow then signs in with GitHub's OIDC token: no Marketplace token is stored.
+3. For [Open VSX](https://open-vsx.org), add the repository secret `OVSX_PAT` (optional).
+4. Add the repository variable `PUBLISH_MARKETPLACE` = `true`.
+5. Optionally, add required reviewers to the `marketplace` environment.
 
 Stable tags are then published after the GitHub Release. Prereleases are not published.
 

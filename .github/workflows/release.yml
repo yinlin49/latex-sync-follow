@@ -119,13 +119,17 @@ jobs:
     marketplaces:
         name: Publish to Marketplace / Open VSX
         needs: [tag, github-release]
-        # opt-in: set the repository variable PUBLISH_MARKETPLACE=true and the secrets below; stable versions only
+        # opt-in: the repository variable PUBLISH_MARKETPLACE=true; stable versions only. The Visual Studio Marketplace
+        # trusts this workflow through OIDC (publisher > Trusted Publishing: this repository, release.yml, environment
+        # marketplace): no token is stored. Open VSX still needs the OVSX_PAT secret.
         if: vars.PUBLISH_MARKETPLACE == 'true' && needs.tag.outputs.prerelease == 'false'
         runs-on: ubuntu-latest
         timeout-minutes: 15
         environment: marketplace
+        permissions:
+            contents: read
+            id-token: write
         env:
-            VSCE_PAT: ${{ secrets.VSCE_PAT }}
             OVSX_PAT: ${{ secrets.OVSX_PAT }}
             VERSION: ${{ needs.tag.outputs.version }}
         steps:
@@ -143,8 +147,7 @@ jobs:
                   name: vsix
                   path: release
             - name: Visual Studio Marketplace
-              if: env.VSCE_PAT != ''
-              run: npx vsce publish --packagePath "release/latex-sync-follow-$VERSION.vsix"
+              run: npx vsce publish --oidc --packagePath "release/latex-sync-follow-$VERSION.vsix"
             - name: Open VSX
               if: env.OVSX_PAT != ''
               run: npx ovsx publish "release/latex-sync-follow-$VERSION.vsix"

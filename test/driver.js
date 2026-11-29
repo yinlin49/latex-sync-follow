@@ -115,7 +115,7 @@ async function launch() {
             '--skip-release-notes',
             '--disable-workspace-trust',
             '--new-window',
-            '--log=local.latex-sync-follow:trace',
+            '--log=YinLin.latex-sync-follow:trace',
         ],
         timeout: 90000,
     })

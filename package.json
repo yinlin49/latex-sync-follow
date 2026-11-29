@@ -3,7 +3,7 @@
     "displayName": "LaTeX Live Preview",
     "description": "Live LaTeX preview tab rendered while you type (no PDF build), with word-accurate source <-> preview navigation and on-demand PDF export through LaTeX Workshop.",
     "version": "0.2.0",
-    "publisher": "local",
+    "publisher": "YinLin",
     "license": "MIT",
     "repository": {
         "type": "git",
@@ -75,15 +75,14 @@
         "e2e": "node test/e2e-preview.js",
         "package": "vsce package",
         "verify:vsix": "node scripts/verify-vsix.mjs",
-        "release": "node scripts/release-local.mjs",
-        "install:release": "node scripts/release-local.mjs --install-only"
+        "release": "node scripts/release-local.mjs"
     },
     "devDependencies": {
         "@eslint/js": "^9.39.5",
         "@types/node": "^20.19.43",
         "@types/vscode": "^1.90.0",
         "@vscode/test-electron": "^2.5.2",
-        "@vscode/vsce": "^3.9.2",
+        "@vscode/vsce": "^4.1.1",
         "esbuild": "^0.28.2",
         "eslint": "^9.39.5",
         "globals": "^15.15.0",
