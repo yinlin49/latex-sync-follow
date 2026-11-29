@@ -229,12 +229,12 @@ async function testItemMapping(win) {
     }
     const cases = [
         ['over', '\\item Delivered', 'double-click "over" (item 2)'],
-        ['WebSocket', '\\item Delivered', 'double-click "WebSocket" (item 2, inside \\textbf)'],
+        ['Gizmolink', '\\item Delivered', 'double-click "Gizmolink" (item 2, inside \\textbf)'],
         ['presence', '\\item Delivered', 'double-click "presence" (item 2, after \\textbf)'],
         ['consumers', '\\item Delivered', 'double-click the last word of a long line'],
-        ['Instagram', '\\item \\textbf{Built a multi', 'double-click item 1'],
-        ['webhooks', '\\item Built \\textbf{Redis', 'double-click item 3'],
-        ['chatbot', '\\item Integrated', 'double-click item 4 (inside \\textbf)'],
+        ['Foxtrot', '\\item \\textbf{Built a multi', 'double-click item 1'],
+        ['webhooks', '\\item Built \\textbf{Cache', 'double-click item 3'],
+        ['helperbot', '\\item Integrated', 'double-click item 4 (inside \\textbf)'],
         ['NESTEDCHILD', 'NESTEDCHILD', 'double-click a nested list item'],
     ]
     for (const zoom of ['fit', 'zoomed']) {
@@ -279,8 +279,8 @@ async function testItemMapping(win) {
     // source -> preview: the cursor on item 2 highlights item 2 only
     await openFile(win, file)
     for (const [marker, inside, outside] of [
-        ['\\item Delivered', 'consumers', 'Instagram'],
-        ['\\item Built \\textbf{Redis', 'webhooks', 'consumers'],
+        ['\\item Delivered', 'consumers', 'Foxtrot'],
+        ['\\item Built \\textbf{Cache', 'webhooks', 'consumers'],
     ]) {
         await clickLine(win, lineOf(file, marker))
         await sleep(300)
@@ -292,7 +292,7 @@ async function testItemMapping(win) {
         )
     }
     // a line with nothing visible (\vspace before item 3) highlights the next item
-    await clickLine(win, lineOf(file, '\\item Built \\textbf{Redis') - 1)
+    await clickLine(win, lineOf(file, '\\item Built \\textbf{Cache') - 1)
     await sleep(300)
     const h = await highlightState(frame)
     check(

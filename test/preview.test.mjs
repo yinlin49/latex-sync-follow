@@ -146,10 +146,10 @@ test('each \\item, and the text inside \\textbf, maps to its own line and column
     // the bug report: every click in this list mapped to \begin{itemize}
     const lines = [
         '\\begin{itemize}',
-        '    \\item \\textbf{Built a multi-channel messaging backend} in Go',
+        '    \\item \\textbf{Built a multi-part sample backend} in Foo',
         '',
         '    \\vspace{-0.6em}',
-        '    \\item Delivered \\textbf{real-time, bidirectional messaging over WebSocket} (push, presence, typing) on an event-driven core.',
+        '    \\item Delivered \\textbf{real-time, two-way updates over Gizmolink} (push, presence, typing) on an event-driven core.',
         '',
         '    \\vspace{-0.6em}',
         '    \\item Same text twice.',
@@ -167,7 +167,7 @@ test('each \\item, and the text inside \\textbf, maps to its own line and column
             .map(a => a.slice(0, 2))
     const column = (line, word) => lines[line].indexOf(word)
     assert.deepStrictEqual(at('over'), [[4, column(4, 'over')]])
-    assert.deepStrictEqual(at('WebSocket'), [[4, column(4, 'WebSocket')]])
+    assert.deepStrictEqual(at('Gizmolink'), [[4, column(4, 'Gizmolink')]])
     assert.deepStrictEqual(at('Built'), [[1, column(1, 'Built')]])
     assert.deepStrictEqual(at('presence'), [[4, column(4, 'presence')]])
     assert.deepStrictEqual(at('core'), [[4, column(4, 'core.')]])
@@ -364,10 +364,10 @@ test('resume layout: nested two-argument macros, \\par ending an \\hfill row, Te
 \begin{document}
 \fontsize{10.3}{12}\selectfont\ignorespaces
 
-\cvrow{Engineer}{2020 to 2025}
+\cvrow{Role}{2001 to 2002}
 GPA line
 
-\cventry{Software Engineer, Bank}{May 2025}
+\cventry{Job Title, Company}{Jan 2001}
 \end{document}`,
     })
     const r = m.update(ROOT)
@@ -377,16 +377,16 @@ GPA line
     // each argument lands in its own place: role left, dates right (\mbox), the next line after \par
     assert.match(
         out,
-        /<div class="lp-line"><span>\s*Engineer<\/span><span class="lp-fill"><\/span><span><span class="mbox">2020 to 2025<\/span><\/span><\/div>/,
+        /<div class="lp-line"><span>\s*Role<\/span><span class="lp-fill"><\/span><span><span class="mbox">2001 to 2002<\/span><\/span><\/div>/,
     )
     assert.match(
         out,
-        /<b class="textbf">Software Engineer, Bank<\/b><\/span><span class="lp-fill"><\/span><span><span class="mbox">May 2025</,
+        /<b class="textbf">Job Title, Company<\/b><\/span><span class="lp-fill"><\/span><span><span class="mbox">Jan 2001</,
     )
     assert.match(text(r), /City\s*\|\s*Phone/) // the document's \renewcommand beats the class's \def
     // click-to-source still reaches both arguments of \cvrow
     const words = anchors(r).map(a => a[2])
-    assert.ok(words.includes('Engineer') && words.includes('2020'))
+    assert.ok(words.includes('Role') && words.includes('2001'))
 })
 
 test('list lengths, a bare tabular, \\parskip and urlcolor are laid out as in the PDF', () => {
@@ -452,14 +452,14 @@ test('tabularx renders as a full-width table, keeps \\& spaced, and geometry a4p
 \usepackage[a4paper,left=0.7in,right=0.7in]{geometry}
 \begin{document}
 \noindent\begin{tabularx}{\linewidth}{@{}lX@{}}
-\textbf{Course:} & Statistics \& Random Processes\\
+\textbf{Course:} & Apples \& Oranges\\
 \end{tabularx}
 \end{document}`,
     })
     const r = m.update(ROOT)
     const out = html(r)
     assert.match(out, /<div class="lp-tabular lp-table-full lp-table-fit-first lp-flush-left lp-flush-right"><table class="tabular">/)
-    assert.match(out, /<td><b class="textbf">Course:<\/b> <\/td><td> Statistics <span>&#x26;<\/span> Random Processes<\/td>/)
+    assert.match(out, /<td><b class="textbf">Course:<\/b> <\/td><td> Apples <span>&#x26;<\/span> Oranges<\/td>/)
     assert.doesNotMatch(out, /@lX@|linewidth/)
     assert.strictEqual(r.page.width, 595.3)
 })
@@ -482,12 +482,12 @@ Text.`),
 })
 
 test('\\uline and \\underline render underlined text', () => {
-    const { m } = model({ 'main.tex': doc(String.raw`\textbf{\uline{Data Tooling}:} and \underline{x}`) })
+    const { m } = model({ 'main.tex': doc(String.raw`\textbf{\uline{Some Heading}:} and \underline{x}`) })
     const r = m.update(ROOT)
     const out = html(r)
-    // the source anchor in front of {Data Tooling} survives, for click-to-source
+    // the source anchor in front of {Some Heading} survives, for click-to-source
     assert.match(rawHtml(r), /<span class="lp-a"[^>]*><\/span><u class="underline">/)
-    assert.match(out, /<u class="underline">Data Tooling<\/u>:/)
+    assert.match(out, /<u class="underline">Some Heading<\/u>:/)
     assert.match(out, /<u class="underline">x<\/u>/)
     assert.doesNotMatch(out, /lp-unsupported/)
 })
