@@ -102,6 +102,30 @@ export function pageLayout(setup) {
     return page
 }
 
+/**
+ * { fontPt, lineHeight } of a top-level \fontsize{size}{skip}\selectfont in the body (lineHeight = skip / size), or null.
+ * shortcut: the first one applies to the whole page (it usually opens the document); later size changes are not followed.
+ */
+export function bodyFont(nodeLists) {
+    for (const nodes of nodeLists) {
+        for (let i = 0; i < nodes.length; i++) {
+            if (nodes[i].type !== 'macro' || nodes[i].content !== 'fontsize') continue
+            // {size}{skip}: attached arguments, or the groups that follow
+            let groups = (nodes[i].args ?? []).filter(a => a.openMark === '{').map(a => a.content)
+            let j = i + 1
+            for (; groups.length < 2 && j < nodes.length; j++) {
+                if (nodes[j].type === 'group') groups = [...groups, nodes[j].content]
+                else if (nodes[j].type !== 'whitespace') break
+            }
+            while (nodes[j]?.type === 'whitespace') j++
+            if (groups.length < 2 || nodes[j]?.type !== 'macro' || nodes[j].content !== 'selectfont') continue
+            const [size, skip] = groups.map(g => Number(/^\s*([\d.]+)\s*(?:pt)?\s*$/.exec(printRaw(g))?.[1]))
+            if (size > 0 && skip > 0) return { fontPt: size, lineHeight: Math.round((skip / size) * 1000) / 1000 }
+        }
+    }
+    return null
+}
+
 const el = (tag, attributes, content = []) => htmlLike({ tag, attributes, content })
 
 /**

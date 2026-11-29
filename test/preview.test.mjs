@@ -464,6 +464,23 @@ test('tabularx renders as a full-width table, keeps \\& spaced, and geometry a4p
     assert.strictEqual(r.page.width, 595.3)
 })
 
+test('a top-level \\fontsize{size}{skip}\\selectfont in the body sets the page font size and line height', () => {
+    const { m, set } = model({
+        'main.tex': doc(String.raw`\fontsize{10}{11.8}\selectfont
+
+Text.`),
+    })
+    const page = m.update(ROOT).page
+    assert.strictEqual(page.fontPt, 10)
+    assert.strictEqual(page.lineHeight, 1.18)
+    // inside a group it is local: the page keeps the class defaults
+    set('main.tex', doc(String.raw`{\fontsize{14pt}{18pt}\selectfont Big} text.`))
+    assert.strictEqual(m.update(ROOT).page.lineHeight, undefined)
+    // without \selectfont nothing changes
+    set('main.tex', doc(String.raw`\fontsize{12}{14} Text.`))
+    assert.strictEqual(m.update(ROOT).page.lineHeight, undefined)
+})
+
 test('\\uline and \\underline render underlined text', () => {
     const { m } = model({ 'main.tex': doc(String.raw`\textbf{\uline{Some Heading}:} and \underline{x}`) })
     const r = m.update(ROOT)
