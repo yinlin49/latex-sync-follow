@@ -379,10 +379,7 @@ GPA line
         out,
         /<div class="lp-line"><span>\s*Role<\/span><span class="lp-fill"><\/span><span><span class="mbox">2001 to 2002<\/span><\/span><\/div>/,
     )
-    assert.match(
-        out,
-        /<b class="textbf">Job Title, Company<\/b><\/span><span class="lp-fill"><\/span><span><span class="mbox">Jan 2001</,
-    )
+    assert.match(out, /<b class="textbf">Job Title, Company<\/b><\/span><span class="lp-fill"><\/span><span><span class="mbox">Jan 2001</)
     assert.match(text(r), /City\s*\|\s*Phone/) // the document's \renewcommand beats the class's \def
     // click-to-source still reaches both arguments of \cvrow
     const words = anchors(r).map(a => a[2])
