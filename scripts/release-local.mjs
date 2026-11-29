@@ -64,8 +64,56 @@ function installLatest() {
     const expected = fs.readFileSync(`${vsix}.sha256`, 'utf8').split(/\s+/)[0]
     const actual = crypto.createHash('sha256').update(fs.readFileSync(vsix)).digest('hex')
     if (actual !== expected) throw new Error(`${path.basename(vsix)}: sha256 ${actual} does not match ${expected}`)
+    // --install-extension alone only reaches the default profile; a profile with the extension keeps its old copy
+    const profiles = profilesWithExtension()
     run('code', ['--install-extension', vsix, '--force'])
-    console.log(`Installed ${tag}. Run "Developer: Reload Window" in open VS Code windows to load it.`)
+    const installed = ['default profile']
+    for (const profile of profiles) {
+        try {
+            run('code', ['--install-extension', vsix, '--force', '--profile', profile])
+            installed.push(profile)
+        } catch (err) {
+            console.error(`profile ${profile}: ${err.message}`)
+            process.exitCode = 1
+        }
+    }
+    console.log(`Installed ${tag} (${installed.join(', ')}).`)
+    console.log('Run "Developer: Reload Window" in open VS Code windows to load it.')
+}
+
+/**
+ * Names of the VS Code profiles that have this extension installed.
+ * shortcut: reads VS Code's internal profile files (User/globalStorage/storage.json, User/profiles/<id>/extensions.json);
+ * if that layout changes it finds none and only the default profile is updated.
+ */
+function profilesWithExtension() {
+    const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+    const id = `${pkg.publisher}.${pkg.name}`.toLowerCase()
+    const config =
+        process.env.APPDATA ??
+        (process.platform === 'darwin'
+            ? path.join(os.homedir(), 'Library', 'Application Support')
+            : (process.env.XDG_CONFIG_HOME ?? path.join(os.homedir(), '.config')))
+    const user = path.join(config, 'Code', 'User')
+    const readJson = file => {
+        try {
+            return JSON.parse(fs.readFileSync(file, 'utf8'))
+        } catch {
+            return undefined
+        }
+    }
+    const profiles = readJson(path.join(user, 'globalStorage', 'storage.json'))?.userDataProfiles ?? []
+    return profiles
+        .filter(p =>
+            (readJson(path.join(user, 'profiles', p.location, 'extensions.json')) ?? []).some(e => e.identifier?.id?.toLowerCase() === id),
+        )
+        .map(p => p.name)
+        .filter(name => {
+            // the Windows `code` call goes through cmd.exe: a name with shell characters could break out of its quotes
+            const safe = !/["%^&|<>\r\n]/.test(name)
+            if (!safe) console.error(`skipping profile ${JSON.stringify(name)}: update it from VS Code instead`)
+            return safe
+        })
 }
 
 try {

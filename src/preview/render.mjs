@@ -393,6 +393,8 @@ function transformMacros(nodes, ctx, inTable = false) {
             if (GROUP_MACROS[node.content]) {
                 const [content, last] = groupArgument(nodes, i)
                 if (content) {
+                    // keep the source anchors groupArgument stepped over, for click and hover mapping
+                    out.push(...nodes.slice(i + 1, last).filter(n => htmlElement(n)?.attributes?.class === 'lp-a'))
                     out.push(GROUP_MACROS[node.content](transformMacros(content, ctx, inTable)))
                     i = last
                     continue
@@ -636,6 +638,7 @@ const GROUP_MACROS = {
     MakeUppercase: content => el('span', { class: 'lp-upper' }, content),
     uppercase: content => el('span', { class: 'lp-upper' }, content),
     MakeLowercase: content => el('span', { class: 'lp-lower' }, content),
+    uline: content => el('u', { class: 'underline' }, content), // ulem's \uline, drawn like \underline
     centerline: content => el('div', { class: 'lp-center' }, content),
 }
 
@@ -643,7 +646,8 @@ function groupArgument(nodes, i) {
     const attached = nodes[i].args?.filter(a => a.openMark === '{').at(-1)
     if (attached) return [attached.content, i]
     let j = i + 1
-    while (nodes[j]?.type === 'whitespace') j++
+    // the source anchor placed before the {...} is not text
+    while (nodes[j]?.type === 'whitespace' || htmlElement(nodes[j])?.attributes?.class === 'lp-a') j++
     return nodes[j]?.type === 'group' ? [nodes[j].content, j] : [null, i]
 }
 
