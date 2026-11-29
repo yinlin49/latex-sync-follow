@@ -22,6 +22,8 @@
         // \setlength{\parskip} and \hypersetup{urlcolor} of the preamble; absent: the stylesheet defaults
         doc.style.setProperty('--lp-parskip', page.parskip === undefined ? '' : em(page.parskip))
         doc.style.setProperty('--lp-url', page.urlColor ?? '')
+        // \fontsize{size}{skip}\selectfont of the body: \baselineskip / size; absent: the stylesheet's 1.2
+        doc.style.lineHeight = page.lineHeight === undefined ? '' : String(page.lineHeight)
         setZoom(state.zoom)
     }
 
